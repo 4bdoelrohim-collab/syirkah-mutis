@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{--bg:#F5F2EA;--surface:#fff;--alt:#ECE6D6;--ink:#1E2521;--soft:#5B655F;--faint:#8B9089;--primary:#0F3D3A;--dark:#0A2B29;--psoft:#DCE7E3;--accent:#B9863E;--asoft:#F1E3C7;--danger:#A8503E;--dsoft:#F3E1DC;--ok:#3D7A5C;--oksoft:#DEEAE1;--line:#DDD5BE;--line2:#E9E3D2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13.5px Inter,system-ui,sans-serif}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;margin:0}
+.shell{display:flex;min-height:100vh}.side{width:232px;background:var(--dark);color:#fff;padding:16px 10px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:auto}
+.side h2{font-size:17px;padding:0 8px}.side small{display:block;padding:2px 8px 12px;color:#ffffff99}
+.side .grp{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffffff70;padding:12px 8px 4px}
+.side button{display:flex;gap:9px;align-items:center;width:100%;background:none;border:0;color:#ffffffd0;padding:8px 9px;border-radius:7px;cursor:pointer;font:inherit;text-align:left}
+.side button.on{background:var(--accent);color:#fff;font-weight:600}.side button:hover:not(.on){background:#ffffff14}
+.main{flex:1;min-width:0;padding:22px 24px 60px}.top{display:none}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.head h1{font-size:23px}.head p{margin:3px 0 0;color:var(--soft)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:auto}.pad{padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}.stat.p{background:var(--primary);color:#fff;border-color:var(--primary)}.stat.a{background:var(--asoft)}
+.stat span{font-size:11.5px;text-transform:uppercase;font-weight:600;opacity:.75}.stat b{display:block;font:600 19px "IBM Plex Mono",monospace;margin-top:6px}.stat i{font-size:11px;opacity:.7;font-style:normal}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text-transform:uppercase;color:var(--faint);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}.num{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+tr.b td{font-weight:700;background:#faf8f2}tr.h td{font-weight:700;color:var(--primary);text-transform:uppercase;font-size:11.5px;padding-top:14px}
+tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--psoft)}
+.btn{display:inline-flex;gap:6px;align-items:center;justify-content:center;font:600 13px Inter,sans-serif;padding:8px 13px;border-radius:7px;border:1px solid transparent;cursor:pointer;background:var(--primary);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn.accent{background:var(--accent)}.btn.ghost{background:transparent;color:var(--primary);border-color:var(--line)}.btn.danger{background:transparent;color:var(--danger);border-color:var(--dsoft)}.btn.sm{padding:4px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end}
+label.f{display:block;margin-bottom:11px}label.f>span{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:4px}label.f small{color:var(--faint)}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}input[type=checkbox]{width:auto}
+.row>input,.row>select{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{padding:7px 13px;border-radius:20px;font:600 12.5px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--soft)}.tabs button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;background:var(--alt)}.badge.ok{background:var(--oksoft);color:var(--ok)}.badge.bad{background:var(--dsoft);color:var(--danger)}.badge.warn{background:var(--asoft);color:#7a5522}
+.empty{padding:28px;text-align:center;color:var(--faint)}.note{background:var(--asoft);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.overlay{position:fixed;inset:0;background:#0a2b2988;display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;z-index:20;overflow:auto}.modal{background:#fff;border-radius:12px;width:100%;padding:18px}
+.modal header{display:flex;justify-content:space-between;margin-bottom:14px}.modal header h3{font-size:17px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:9px;z-index:40;max-width:340px}.toast.bad{background:var(--danger)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--dark);padding:16px}.login form{background:var(--bg);padding:28px;border-radius:14px;width:100%;max-width:360px}
+.receipt{font:12px "IBM Plex Mono",monospace;margin:0 auto;border:1px dashed var(--line);padding:10px;color:#000}.receipt div.l{display:flex;justify-content:space-between;gap:8px}.receipt hr{border:0;border-top:1px dashed #000}
+.printonly{display:none}
+@media(max-width:860px){.shell{display:block}.side{position:fixed;z-index:30;left:0;transform:translateX(-100%);transition:.2s}.side.open{transform:none}.top{display:flex;gap:10px;align-items:center;background:var(--dark);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:10}.top button{background:none;border:0;color:#fff}.main{padding:14px 12px 50px}.split,.grid2{grid-template-columns:1fr}}
+@media print{.side,.top,.noprint,.toast,.head{display:none!important}.printonly{display:block}body{background:#fff}.main{padding:0}.card{border:0;overflow:visible}
+ body.struk .main>*:not(.overlay){display:none!important}body.struk .overlay{position:static;background:none;padding:0}body.struk .modal{padding:0}body.struk .modal header{display:none}body.struk .receipt{border:0;padding:0 2mm;margin:0}}
