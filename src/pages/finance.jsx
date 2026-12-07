@@ -82,11 +82,26 @@ function AkadForm({ init, customers, onClose, onSaved }) {
     <div className="row end"><Btn v="accent" disabled={busy} onClick={async () => { if (await run(() => rpc("api_contract_save", { f: { ...f, customer_id: f.customer_id || 0 } }), "Pengajuan tersimpan")) onSaved(); }}>Simpan</Btn></div>
   </Modal>;
 }
+function UbahNilai({ k, onClose, onSaved }) {
+  const [f, set] = useState({ principal: +k.principal, margin: +k.margin, admin_fee: +k.admin_fee, lawan: "bank", reason: "" }); const [run, busy] = useAction();
+  const sisaLama = sisa(k), tot0 = +k.principal + +k.margin + +k.admin_fee, tot = (+f.principal || 0) + (+f.margin || 0) + (+f.admin_fee || 0), sisaBaru = sisaLama + tot - tot0, dp = (+f.principal || 0) - +k.principal;
+  const open = k.schedule.filter((j) => j.amount - j.paid > 0).length;
+  return <Modal title={"Ubah nilai akad " + k.no} onClose={onClose} width={560}>
+    <div className="note">Akad berjalan: <b>{k.customer}</b>. Angsuran yang sudah lunas tidak berubah; selisih dibagi rata ke {open} angsuran yang belum lunas. Jurnal koreksi dibuat otomatis dan tercatat di log.</div>
+    <div className="grid2"><F l="Harga modal / nilai pembiayaan"><Inp f={f} set={set} k="principal" type="number" /></F>
+      <F l={k.akad === "Murabahah" ? "Margin (Rp)" : "Ujrah (Rp)"}><Inp f={f} set={set} k="margin" type="number" /></F>
+      <F l="Biaya admin (Rp)"><Inp f={f} set={set} k="admin_fee" type="number" /></F>
+      {dp !== 0 && <F l={"Selisih modal " + (dp > 0 ? "(tambah)" : "(kurang)") + " dicatat ke"}><Sel f={f} set={set} k="lawan" opts={[["bank", "Bank BSI"], ["tunai", "Kas Pembiayaan"], ["ekuitas", "Saldo Laba (koreksi data awal, tanpa uang)"]]} /></F>}</div>
+    <F l="Alasan perubahan *"><textarea value={f.reason} onChange={(e) => set({ ...f, reason: e.target.value })} /></F>
+    <div className="note">Total akad: {rp(tot0)} → <b>{rp(tot)}</b><br />Sisa tagihan: {rp(sisaLama)} → <b>{rp(sisaBaru)}</b></div>
+    <div className="row end"><Btn v="accent" disabled={busy} onClick={async () => { if (confirm("Simpan perubahan nilai akad " + k.no + "?") && (await run(() => rpc("api_contract_adjust", { cid: k.id, pr: +f.principal, mg: +f.margin || 0, ad: +f.admin_fee || 0, lawan: f.lawan, reason: f.reason }), "Nilai akad diperbarui"))) onSaved(); }}>Simpan Perubahan</Btn></div>
+  </Modal>;
+}
 function Jadwal({ k, children }) {
   return <Table name={"jadwal-" + k.no.replaceAll("/", "-")} title={"Jadwal Angsuran " + k.no} sub={k.customer} cols={["Ke", "Jatuh Tempo", "Angsuran", "Dibayar", "Sisa", "Status"]} rows={k.schedule.map((j) => { const t = days(j.due, today()), r = j.amount - j.paid; return { key: j.no, c: [String(j.no), tgl(j.due), +j.amount, +j.paid, r, r <= 0 ? <Badge t="ok">Lunas</Badge> : k.status === "aktif" && t > 0 ? <Badge t="bad">Telat {t}h</Badge> : <Badge>Belum</Badge>], act: children?.(j) }; })} />;
 }
 export function Pengajuan({ unit }) {
-  const { me } = useApp(); const [form, setForm] = useState(null); const [det, setDet] = useState(null); const [run, busy] = useAction(); const [t, setT] = useState("diajukan"); const [s, setS] = useState("");
+  const { me } = useApp(); const [form, setForm] = useState(null); const [adj, setAdj] = useState(null); const [det, setDet] = useState(null); const [run, busy] = useAction(); const [t, setT] = useState("diajukan"); const [s, setS] = useState("");
   return <Finance unit={unit}>{(d, reload) => {
     const k = det && d.contracts.find((x) => x.id === det);
     const list = d.contracts.filter((x) => (t === "semua" || x.status === t) && (x.no + x.customer).toLowerCase().includes(s.toLowerCase()));
@@ -95,8 +110,9 @@ export function Pengajuan({ unit }) {
       <Tabs v={t} set={setT} tabs={[["diajukan", "Menunggu persetujuan"], ["aktif", "Aktif"], ["lunas", "Lunas"], ["semua", "Semua"]]} />
       <input placeholder="Cari nasabah / no akad…" value={s} onChange={(e) => setS(e.target.value)} style={{ maxWidth: 320, marginBottom: 10 }} />
       <Table cols={["No. Akad", "Nasabah", "Jenis", "Barang", "Modal", "Margin", "Tenor", "Status"]} rows={list.map((x) => ({ key: x.id, onClick: () => setDet(x.id), c: [x.no, x.customer, x.akad, x.item || "-", +x.principal, +x.margin, x.tenor + " bln", <StatusBadge k={x} />],
-        act: <>{x.status === "diajukan" && <><Btn sm v="accent" disabled={busy} onClick={() => decide(x, true)}>Setujui</Btn> <Btn sm v="danger" disabled={busy} onClick={() => decide(x, false)}>Tolak</Btn> </>}<Btn sm v="ghost" onClick={() => setForm(x)}>Edit</Btn> {["aktif", "lunas", "diajukan"].includes(x.status) && !x.imported && <VoidBtn kind="akad" id={x.id} done={reload} />}</> }))} />
+        act: <>{x.status === "diajukan" && <><Btn sm v="accent" disabled={busy} onClick={() => decide(x, true)}>Setujui</Btn> <Btn sm v="danger" disabled={busy} onClick={() => decide(x, false)}>Tolak</Btn> </>}<Btn sm v="ghost" onClick={() => setForm(x)}>Edit</Btn> {x.status === "aktif" && me.role === "super_admin" && <><Btn sm v="ghost" onClick={() => setAdj(x.id)}>Ubah Nilai</Btn> </>}{["aktif", "lunas", "diajukan"].includes(x.status) && !x.imported && <VoidBtn kind="akad" id={x.id} done={reload} />}</> }))} />
       {form && <AkadForm init={form} customers={d.customers} onClose={() => setForm(null)} onSaved={() => { setForm(null); reload(); }} />}
+      {adj && d.contracts.find((x) => x.id === adj) && <UbahNilai k={d.contracts.find((x) => x.id === adj)} onClose={() => setAdj(null)} onSaved={() => { setAdj(null); reload(); }} />}
       {k && <Modal title={"Akad " + k.no} onClose={() => setDet(null)} width={760}><p>{k.customer} · {k.akad} · {k.item || "-"} · {tgl(k.adate)}<br />Modal {rp(k.principal)} · Margin {rp(k.margin)} · Admin {rp(k.admin_fee)} · DP {rp(k.dp)} · {k.tenor} bulan<br />{k.note}</p><Jadwal k={k} /></Modal>}
     </>;
   }}</Finance>;
